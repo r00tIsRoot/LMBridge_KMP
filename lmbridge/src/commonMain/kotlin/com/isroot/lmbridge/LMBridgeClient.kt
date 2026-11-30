@@ -42,6 +42,7 @@ class LMBridgeClient private constructor(
     private val maxInputBytesOverride: Long?,
     private val enableBenchmark: Boolean,
     private val cpuThreadCount: Int?,
+    private val activationPrecision: LMBridge.ActivationPrecision?,
 ) {
     private enum class State { IDLE, READY, RELEASED }
 
@@ -92,6 +93,7 @@ class LMBridgeClient private constructor(
                 nativeLibraryDir = env.nativeLibraryDir,
                 enableBenchmark = enableBenchmark,
                 cpuThreadCount = cpuThreadCount,
+                activationPrecision = activationPrecision,
             ),
         )
         state = State.READY
@@ -208,6 +210,7 @@ class LMBridgeClient private constructor(
         private var maxInputBytesOverride: Long? = null
         private var enableBenchmark: Boolean = false
         private var cpuThreadCount: Int? = null
+        private var activationPrecision: LMBridge.ActivationPrecision? = null
 
         /** 로컬 모델 파일 경로를 직접 지정. */
         fun setModelPath(path: String): Builder = apply { modelPath = path }
@@ -283,6 +286,13 @@ class LMBridgeClient private constructor(
             this.cpuThreadCount = threadCount
         }
 
+        /**
+         * 엔진 연산 정밀도를 지정한다(선택). 지정하지 않으면 엔진 기본값. [LMBridge.ActivationPrecision] 참고.
+         * 정밀도를 올리면 메모리·속도 비용이 늘 수 있다.
+         */
+        fun setActivationPrecision(precision: LMBridge.ActivationPrecision): Builder =
+            apply { this.activationPrecision = precision }
+
         fun build(): LMBridgeClient =
             LMBridgeClient(
                 context,
@@ -297,6 +307,7 @@ class LMBridgeClient private constructor(
                 maxInputBytesOverride,
                 enableBenchmark,
                 cpuThreadCount,
+                activationPrecision,
             )
     }
 

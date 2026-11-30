@@ -78,4 +78,6 @@ internal data class EngineInit(
     val enableBenchmark: Boolean = false,
     // CPU 백엔드(메인·비전·오디오 공통) 추론 스레드 수. null이면 litertlm 기본값.
     val cpuThreadCount: Int? = null,
+    // 연산 정밀도. null이면 엔진 기본값(litertlm EngineConfig.activationDataType 미지정).
+    val activationPrecision: LMBridge.ActivationPrecision? = null,
 )
