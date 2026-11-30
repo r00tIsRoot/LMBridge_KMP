@@ -3,8 +3,6 @@ package com.isroot.lmbridge.models
 import java.io.File
 import java.nio.charset.Charset
 
-internal actual fun Throwable.isOutOfMemory(): Boolean = this is OutOfMemoryError
-
 internal actual fun ByteArray.decodeWith(charset: String): String = String(this, Charset.forName(charset))
 
 /** 이미지 파일을 추가한다(메모리 적재 없음). */

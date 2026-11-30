@@ -1,5 +1,7 @@
 package com.isroot.lmbridge.models
 
+import com.isroot.lmbridge.InternalLMBridgeApi
+
 import com.isroot.lmbridge.LMBridge
 
 /**
@@ -69,5 +71,6 @@ sealed class LMBridgeError(
 }
 
 /** 플랫폼의 메모리 부족 오류(JVM `OutOfMemoryError` 등)인지 판정한다. */
-internal expect fun Throwable.isOutOfMemory(): Boolean
+@InternalLMBridgeApi
+expect fun Throwable.isOutOfMemory(): Boolean
 

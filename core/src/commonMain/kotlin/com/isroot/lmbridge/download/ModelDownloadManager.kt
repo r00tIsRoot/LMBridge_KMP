@@ -1,3 +1,5 @@
+@file:OptIn(com.isroot.lmbridge.InternalLMBridgeApi::class)
+
 package com.isroot.lmbridge.download
 
 import com.isroot.lmbridge.Logger

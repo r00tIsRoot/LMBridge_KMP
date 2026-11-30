@@ -3,12 +3,11 @@ package com.isroot.lmbridge
 import android.app.ActivityManager
 import android.content.Context
 import android.util.Log
-import java.io.File
-import java.io.FileOutputStream
 
 actual typealias PlatformContext = Context
 
-internal actual fun PlatformContext.environment(): PlatformEnvironment {
+@InternalLMBridgeApi
+actual fun PlatformContext.environment(): PlatformEnvironment {
     val am = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
     val memInfo = ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
     return PlatformEnvironment(
@@ -20,21 +19,6 @@ internal actual fun PlatformContext.environment(): PlatformEnvironment {
         // NPU 벤더 런타임을 앱 번들 라이브러리에서 찾도록 한다(litertlm Android 가이드 권장).
         nativeLibraryDir = applicationInfo.nativeLibraryDir,
     )
-}
-
-internal actual fun PlatformContext.extractBundledModel(fileName: String): String? {
-    val outFile = File(filesDir, fileName)
-    if (!outFile.exists()) {
-        try {
-            assets.open(fileName).use { input ->
-                FileOutputStream(outFile).use { output -> input.copyTo(output) }
-            }
-        } catch (e: Exception) {
-            outFile.delete()
-            return null
-        }
-    }
-    return outFile.absolutePath
 }
 
 internal actual fun platformLog(level: LMBridge.LogLevel, tag: String, message: String, throwable: Throwable?) {
