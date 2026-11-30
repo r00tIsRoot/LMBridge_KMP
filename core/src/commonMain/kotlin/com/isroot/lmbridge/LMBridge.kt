@@ -9,6 +9,18 @@ object LMBridge {
         NPU,
     }
 
+    /**
+     * 엔진 내부 연산(activation) 정밀도. 지정하지 않으면 엔진 기본값(GPU는 보통 FP16)을 쓴다.
+     * 실측(litertlm 0.18, Gemma 4 E2B·E4B, 맥 GPU): 입력이 약 4,000자를 넘으면 GPU 출력이 깨졌다(날짜 "2226-1-1-1" 등).
+     * 같은 입력을 CPU로 돌리면 정확했다 — [FLOAT32]로 GPU 정밀도를 올려 이 문제를 피할 수 있는지는 앱이 시험해 정한다.
+     */
+    enum class ActivationPrecision {
+        FLOAT32,
+        FLOAT16,
+        INT16,
+        INT8,
+    }
+
     enum class LogLevel {
         OFF,
         ERROR,

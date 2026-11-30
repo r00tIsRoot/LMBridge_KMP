@@ -1,5 +1,6 @@
 package com.isroot.lmbridge.inference
 
+import com.google.ai.edge.litertlm.ActivationDataType
 import com.google.ai.edge.litertlm.Backend as LiteRtBackend
 import com.google.ai.edge.litertlm.Content
 import com.google.ai.edge.litertlm.Contents
@@ -88,7 +89,8 @@ internal class LiteRtEngineAdapter(
             TAG,
             "Initializing engine (backend=${init.backend}, maxTokens=${init.maxTokens}, " +
                 "maxNumImages=${init.maxNumImages}, visionBackend=${init.visionBackend}, " +
-                "audioBackend=${init.audioBackend}, maxInputBytes=${init.maxInputBytes})",
+                "audioBackend=${init.audioBackend}, maxInputBytes=${init.maxInputBytes}, " +
+                "activationPrecision=${init.activationPrecision ?: "default"})",
         )
         InitFailures.checkHeader(init.modelPath)?.let { reason ->
             throw LMBridgeError.InvalidModel(init.modelPath, reason = reason)
@@ -121,6 +123,14 @@ internal class LiteRtEngineAdapter(
             maxNumTokens = init.maxTokens,
             maxNumImages = init.maxNumImages,
             cacheDir = init.cacheDir,
+            activationDataType = init.activationPrecision?.let {
+                when (it) {
+                    LMBridge.ActivationPrecision.FLOAT32 -> ActivationDataType.FLOAT32
+                    LMBridge.ActivationPrecision.FLOAT16 -> ActivationDataType.FLOAT16
+                    LMBridge.ActivationPrecision.INT16 -> ActivationDataType.INT16
+                    LMBridge.ActivationPrecision.INT8 -> ActivationDataType.INT8
+                }
+            },
         )
         try {
             engine = Engine(config).apply { initialize() }
