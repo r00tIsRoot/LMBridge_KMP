@@ -38,6 +38,16 @@ class ModelStoreTest {
     }
 
     @Test
+    fun nestedModelFile_createsParentDirectories() {
+        // 음성 모델처럼 한 저장소에 하위 폴더가 있는 파일(tokenizer/vocab.json)도 받을 수 있어야 한다.
+        val store = ModelStore(tempDir())
+        val nested = model.copy(modelFile = "tokenizer/vocab.json")
+        SystemFileSystem.sink(Path(store.tempFileFor(nested))).buffered().use { it.write(byteArrayOf(1)) }
+        SystemFileSystem.atomicMove(Path(store.tempFileFor(nested)), Path(store.fileFor(nested)))
+        assertTrue(store.isPresent(nested))
+    }
+
+    @Test
     fun sha256_matchesKnownDigest() {
         val root = tempDir()
         val file = Path(root, "abc.txt")

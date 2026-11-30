@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 다운로드 검증용. 라이브러리 자체는 권한을 선언하지 않는다(인터넷 사용 여부는 앱이 정한다). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+</manifest>

@@ -25,13 +25,22 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      # kmp-speech가 쓰는 sherpa-onnx는 Maven Central에 없어 GitHub 릴리스를 Maven 레이아웃으로 내려받는다.
+      - name: Vendor sherpa-onnx
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/vendor-sherpa.sh
+
       - name: Publish to local repository
-        run: ./gradlew clean :lmbridge-kmp:publishAllPublicationsToLocalRepository --no-daemon
+        run: |
+          ./gradlew clean :lmbridge-kmp-core:publishAllPublicationsToLocalRepository \
+            :lmbridge-kmp:publishAllPublicationsToLocalRepository \
+            :lmbridge-kmp-speech:publishAllPublicationsToLocalRepository --no-daemon
 
       - name: Get version from published artifacts
         id: version
         run: |
-          VERSION=$(ls lmbridge/build/repo/com/isroot/lmbridge-kmp/kmp/ | grep -E '^[0-9]' | head -1)
+          VERSION=$(ls build/repo/com/isroot/lmbridge-kmp/kmp/ | grep -E '^[0-9]' | head -1)
           echo "Found version in repo: $VERSION"
           echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
 
@@ -44,14 +53,17 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.PAT_TOKEN }}
 
-      # 공통 메타데이터와 플랫폼 아티팩트를 같은 버전으로 함께 올린다(하나라도 빠지면 의존성이 풀리지 않음).
+      # 세 모듈(core·LLM·speech)의 공통 메타데이터와 플랫폼 아티팩트를 같은 버전으로 함께 올린다
+      # (하나라도 빠지면 의존성이 풀리지 않음). sherpa-onnx 미러(thirdparty)도 함께 올린다.
       - name: Copy published files
         run: |
           VERSION="${{ steps.version.outputs.VERSION }}"
-          for artifact in kmp kmp-android kmp-desktop; do
+          for artifact in kmp kmp-android kmp-desktop kmp-core kmp-core-android kmp-core-desktop kmp-speech kmp-speech-android kmp-speech-desktop; do
             mkdir -p maven-repo/com/isroot/lmbridge-kmp/$artifact/$VERSION
-            cp -r lmbridge/build/repo/com/isroot/lmbridge-kmp/$artifact/$VERSION/* maven-repo/com/isroot/lmbridge-kmp/$artifact/$VERSION/
+            cp -r build/repo/com/isroot/lmbridge-kmp/$artifact/$VERSION/* maven-repo/com/isroot/lmbridge-kmp/$artifact/$VERSION/
           done
+          mkdir -p maven-repo/com/isroot/lmbridge-kmp/thirdparty
+          cp -r third-party-repo/com/isroot/lmbridge-kmp/thirdparty/* maven-repo/com/isroot/lmbridge-kmp/thirdparty/
 
       - name: Commit and push
         working-directory: maven-repo

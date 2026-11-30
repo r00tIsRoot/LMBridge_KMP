@@ -30,12 +30,20 @@ class ModelStore internal constructor(private val rootDir: String) {
         return dir.toString()
     }
 
-    /** 최종 모델 파일 경로. */
-    fun fileFor(model: ModelDownloadManager.ModelInfo): String = Path(dirFor(model), model.modelFile).toString()
+    /**
+     * 최종 모델 파일 경로. [ModelDownloadManager.ModelInfo.modelFile]이 저장소 안 하위 경로
+     * (예: `tokenizer/vocab.json`)여도 되도록 상위 디렉터리를 만든다.
+     */
+    fun fileFor(model: ModelDownloadManager.ModelInfo): String = withParents(Path(dirFor(model), model.modelFile))
 
     /** 다운로드 임시 파일(.part) 경로 — 검증 성공 후 원자적으로 [fileFor]로 옮긴다. */
     fun tempFileFor(model: ModelDownloadManager.ModelInfo): String =
-        Path(dirFor(model), model.modelFile + PART_SUFFIX).toString()
+        withParents(Path(dirFor(model), model.modelFile + PART_SUFFIX))
+
+    private fun withParents(path: Path): String {
+        path.parent?.let { SystemFileSystem.createDirectories(it) }
+        return path.toString()
+    }
 
     fun isPresent(model: ModelDownloadManager.ModelInfo): Boolean = SystemFileSystem.exists(Path(fileFor(model)))
 
