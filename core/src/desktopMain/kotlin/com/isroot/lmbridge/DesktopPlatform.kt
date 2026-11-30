@@ -36,7 +36,8 @@ class DesktopContext(override val dataDir: File) : PlatformContext() {
     }
 }
 
-internal actual fun PlatformContext.environment(): PlatformEnvironment {
+@InternalLMBridgeApi
+actual fun PlatformContext.environment(): PlatformEnvironment {
     val cache = File(dataDir, "cache").apply { mkdirs() }
     val models = File(dataDir, "models").apply { mkdirs() }
     return PlatformEnvironment(
@@ -47,9 +48,6 @@ internal actual fun PlatformContext.environment(): PlatformEnvironment {
         nativeLibraryDir = null,
     )
 }
-
-/** 데스크톱에는 앱 번들 모델 개념이 없다. */
-internal actual fun PlatformContext.extractBundledModel(fileName: String): String? = null
 
 private fun totalPhysicalMemory(): Long =
     (ManagementFactory.getOperatingSystemMXBean() as? com.sun.management.OperatingSystemMXBean)

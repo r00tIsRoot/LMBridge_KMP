@@ -10,12 +10,13 @@ plugins {
 // Maven 경로는 그룹/아티팩트/버전이다. 이 프로젝트의 산출물을 packages의 com/isroot/lmbridge-kmp/ 한 폴더 아래
 // 플랫폼별(kmp, kmp-android, kmp-desktop)로 모으기 위해 그룹에 lmbridge-kmp를 넣는다.
 group = "com.isroot.lmbridge-kmp"
-version = "0.1.1"
+version = rootProject.extra["lmbridgeVersion"] as String
 
 kotlin {
     compilerOptions {
         // PlatformContext(expect class ↔ Android Context typealias)에 쓴다.
         freeCompilerArgs.add("-Xexpect-actual-classes")
+        optIn.add("com.isroot.lmbridge.InternalLMBridgeApi")
     }
     androidTarget {
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
@@ -39,6 +40,8 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            // PlatformContext·다운로드·오류 타입. 패키지가 그대로라 kmp 사용자는 코드 변경이 없다.
+            api(project(":lmbridge-kmp-core"))
             api(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.io.core)
         }
@@ -100,7 +103,7 @@ publishing {
     repositories {
         maven {
             name = "local"
-            url = uri(layout.buildDirectory.dir("repo"))
+            url = uri(rootProject.layout.buildDirectory.dir("repo"))
         }
     }
     publications.withType<MavenPublication>().configureEach {
