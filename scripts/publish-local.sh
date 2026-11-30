@@ -21,8 +21,10 @@
 set -euo pipefail
 
 GROUP_PATH="com/isroot/lmbridge-kmp"
-ARTIFACTS=(kmp kmp-android kmp-desktop)
-LOCAL_REPO="lmbridge/build/repo/${GROUP_PATH}"
+ARTIFACTS=(kmp kmp-android kmp-desktop kmp-core kmp-core-android kmp-core-desktop kmp-speech kmp-speech-android kmp-speech-desktop)
+LOCAL_REPO="build/repo/${GROUP_PATH}"
+# kmp-speech가 의존하는 sherpa-onnx 미러(scripts/vendor-sherpa.sh). 이미 올라가 있으면 덮어써도 내용이 같다.
+THIRD_PARTY_REPO="third-party-repo/${GROUP_PATH}/thirdparty"
 PACKAGES_REMOTE="https://github.com/r00tIsRoot/packages.git"
 PACKAGES_DIR="${PACKAGES_DIR:-$HOME/.cache/lmbridge-packages}"
 DRY_RUN="${DRY_RUN:-0}"
@@ -31,7 +33,9 @@ DRY_RUN="${DRY_RUN:-0}"
 cd "$(dirname "$0")/.."
 
 echo "==> 1) Gradle publish (로컬 저장소로)"
-./gradlew clean :lmbridge-kmp:publishAllPublicationsToLocalRepository --no-daemon
+./gradlew clean :lmbridge-kmp-core:publishAllPublicationsToLocalRepository \
+  :lmbridge-kmp:publishAllPublicationsToLocalRepository \
+  :lmbridge-kmp-speech:publishAllPublicationsToLocalRepository --no-daemon
 
 echo "==> 2) 산출물에서 버전 추출"
 VERSION="$(ls "${LOCAL_REPO}/kmp" | grep -E '^[0-9]' | head -1)"
@@ -50,7 +54,7 @@ done
 # 태그 기반 자동 실행 시, 태그 버전(vX.Y.Z)과 build.gradle 버전이 일치하는지 검증
 if [ -n "${EXPECT_VERSION:-}" ] && [ "${EXPECT_VERSION}" != "${VERSION}" ]; then
   echo "!! 태그 버전(${EXPECT_VERSION})과 빌드 버전(${VERSION})이 다릅니다." >&2
-  echo "   lmbridge/build.gradle.kts 의 version 을 ${EXPECT_VERSION} 로 맞추고 다시 태그하세요." >&2
+  echo "   루트 build.gradle.kts 의 lmbridgeVersion 을 ${EXPECT_VERSION} 로 맞추고 다시 태그하세요." >&2
   exit 1
 fi
 
@@ -70,6 +74,15 @@ for artifact in "${ARTIFACTS[@]}"; do
   cp -R "${LOCAL_REPO}/${artifact}/${VERSION}/." "${DEST}/"
   echo "    ${artifact}/${VERSION}"
 done
+
+if [ -d "${THIRD_PARTY_REPO}" ]; then
+  mkdir -p "${PACKAGES_DIR}/${GROUP_PATH}/thirdparty"
+  cp -R "${THIRD_PARTY_REPO}/." "${PACKAGES_DIR}/${GROUP_PATH}/thirdparty/"
+  echo "    thirdparty (sherpa-onnx)"
+else
+  echo "!! ${THIRD_PARTY_REPO} 없음 — ./scripts/vendor-sherpa.sh 를 먼저 실행하세요." >&2
+  exit 1
+fi
 
 echo "==> 5) commit & push"
 cd "${PACKAGES_DIR}"
