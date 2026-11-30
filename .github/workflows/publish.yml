@@ -40,7 +40,7 @@ jobs:
       - name: Get version from published artifacts
         id: version
         run: |
-          VERSION=$(ls build/repo/com/isroot/lmbridge-kmp/kmp/ | grep -E '^[0-9]' | head -1)
+          VERSION=$(sed -nE 's/^extra\["lmbridgeVersion"\] = "([^"]+)".*/\1/p' build.gradle.kts)
           echo "Found version in repo: $VERSION"
           echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
 
@@ -58,6 +58,8 @@ jobs:
       - name: Copy published files
         run: |
           VERSION="${{ steps.version.outputs.VERSION }}"
+          # 이미 배포된 버전은 덮어쓰지 않는다
+          if [ -d maven-repo/com/isroot/lmbridge-kmp/kmp/$VERSION ]; then echo "$VERSION already published"; exit 1; fi
           for artifact in kmp kmp-android kmp-desktop kmp-core kmp-core-android kmp-core-desktop kmp-speech kmp-speech-android kmp-speech-desktop; do
             mkdir -p maven-repo/com/isroot/lmbridge-kmp/$artifact/$VERSION
             cp -r build/repo/com/isroot/lmbridge-kmp/$artifact/$VERSION/* maven-repo/com/isroot/lmbridge-kmp/$artifact/$VERSION/

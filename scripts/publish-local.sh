@@ -33,12 +33,15 @@ DRY_RUN="${DRY_RUN:-0}"
 cd "$(dirname "$0")/.."
 
 echo "==> 1) Gradle publish (로컬 저장소로)"
+# build/repo는 루트에 있어 gradle clean이 지우지 않는다. 예전 버전이 남아 있으면 엉뚱한 버전을 고를 수 있어 먼저 비운다
+# (실제로 0.2.0 준비 중 남아 있던 0.1.1을 골라 배포 대상으로 삼은 적이 있다).
+rm -rf build/repo
 ./gradlew clean :lmbridge-kmp-core:publishAllPublicationsToLocalRepository \
   :lmbridge-kmp:publishAllPublicationsToLocalRepository \
   :lmbridge-kmp-speech:publishAllPublicationsToLocalRepository --no-daemon
 
-echo "==> 2) 산출물에서 버전 추출"
-VERSION="$(ls "${LOCAL_REPO}/kmp" | grep -E '^[0-9]' | head -1)"
+echo "==> 2) 버전 확인 (루트 build.gradle.kts 의 lmbridgeVersion)"
+VERSION="$(sed -nE 's/^extra\["lmbridgeVersion"\] = "([^"]+)".*/\1/p' build.gradle.kts)"
 if [ -z "${VERSION}" ]; then
   echo "!! ${LOCAL_REPO}/kmp 에서 버전 디렉터리를 찾지 못했습니다." >&2
   exit 1
@@ -66,6 +69,14 @@ if [ -d "${PACKAGES_DIR}/.git" ]; then
 else
   git clone --quiet --branch gh-pages --single-branch "${PACKAGES_REMOTE}" "${PACKAGES_DIR}"
 fi
+
+# 이미 배포된 버전은 덮어쓰지 않는다(소비 앱이 받은 내용과 달라진다). 버전을 올려서 다시 배포한다.
+for artifact in "${ARTIFACTS[@]}"; do
+  if [ -d "${PACKAGES_DIR}/${GROUP_PATH}/${artifact}/${VERSION}" ]; then
+    echo "!! ${artifact} ${VERSION} 은 이미 배포되어 있습니다. 버전을 올리세요(덮어쓰기 금지)." >&2
+    exit 1
+  fi
+done
 
 echo "==> 4) 산출물 복사 (버전 디렉터리만 — maven-metadata는 건드리지 않음)"
 for artifact in "${ARTIFACTS[@]}"; do
