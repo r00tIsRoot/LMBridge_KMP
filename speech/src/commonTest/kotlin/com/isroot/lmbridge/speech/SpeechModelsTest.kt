@@ -12,6 +12,7 @@ class SpeechModelsTest {
         SpeechModelKind.COHERE_TRANSCRIBE to setOf(FileRole.ENCODER, FileRole.DECODER, FileRole.TOKENS),
         SpeechModelKind.WHISPER to setOf(FileRole.ENCODER, FileRole.DECODER, FileRole.TOKENS),
         SpeechModelKind.MOONSHINE to setOf(FileRole.ENCODER, FileRole.DECODER, FileRole.TOKENS),
+        SpeechModelKind.SENSE_VOICE to setOf(FileRole.MODEL, FileRole.TOKENS),
         SpeechModelKind.SILERO_VAD to setOf(FileRole.MODEL),
         SpeechModelKind.SPEAKER_EMBEDDING to setOf(FileRole.MODEL),
     )

@@ -7,6 +7,7 @@ import com.k2fsa.sherpa.onnx.OfflineMoonshineModelConfig
 import com.k2fsa.sherpa.onnx.OfflineQwen3AsrModelConfig
 import com.k2fsa.sherpa.onnx.OfflineRecognizer
 import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig
+import com.k2fsa.sherpa.onnx.OfflineSenseVoiceModelConfig
 import com.k2fsa.sherpa.onnx.OfflineWhisperModelConfig
 import com.k2fsa.sherpa.onnx.SileroVadModelConfig
 import com.k2fsa.sherpa.onnx.SpeakerEmbeddingExtractor
@@ -55,6 +56,15 @@ internal actual fun createNativeRecognizer(spec: RecognizerSpec): NativeRecogniz
             moonshine = OfflineMoonshineModelConfig(
                 encoder = p.getValue(FileRole.ENCODER),
                 mergedDecoder = p.getValue(FileRole.DECODER),
+            ),
+            tokens = p.getValue(FileRole.TOKENS),
+            numThreads = spec.numThreads,
+        )
+        SpeechModelKind.SENSE_VOICE -> OfflineModelConfig(
+            senseVoice = OfflineSenseVoiceModelConfig(
+                model = p.getValue(FileRole.MODEL),
+                language = spec.configLanguage, // 빈 값이면 자동 감지
+                useInverseTextNormalization = true,
             ),
             tokens = p.getValue(FileRole.TOKENS),
             numThreads = spec.numThreads,

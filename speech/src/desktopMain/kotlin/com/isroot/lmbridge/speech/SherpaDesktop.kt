@@ -7,6 +7,7 @@ import com.k2fsa.sherpa.onnx.OfflineMoonshineModelConfig
 import com.k2fsa.sherpa.onnx.OfflineQwen3AsrModelConfig
 import com.k2fsa.sherpa.onnx.OfflineRecognizer
 import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig
+import com.k2fsa.sherpa.onnx.OfflineSenseVoiceModelConfig
 import com.k2fsa.sherpa.onnx.OfflineWhisperModelConfig
 import com.k2fsa.sherpa.onnx.SileroVadModelConfig
 import com.k2fsa.sherpa.onnx.SpeakerEmbeddingExtractor
@@ -52,6 +53,13 @@ internal actual fun createNativeRecognizer(spec: RecognizerSpec): NativeRecogniz
             OfflineMoonshineModelConfig.builder()
                 .setEncoder(p.getValue(FileRole.ENCODER))
                 .setMergedDecoder(p.getValue(FileRole.DECODER))
+                .build(),
+        ).setTokens(p.getValue(FileRole.TOKENS))
+        SpeechModelKind.SENSE_VOICE -> model.setSenseVoice(
+            OfflineSenseVoiceModelConfig.builder()
+                .setModel(p.getValue(FileRole.MODEL))
+                .setLanguage(spec.configLanguage) // 빈 값이면 자동 감지
+                .setInverseTextNormalization(true)
                 .build(),
         ).setTokens(p.getValue(FileRole.TOKENS))
         else -> error("음성 인식 모델이 아닙니다: ${spec.kind}")

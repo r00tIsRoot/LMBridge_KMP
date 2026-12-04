@@ -8,6 +8,8 @@ enum class SpeechModelKind(val isRecognizer: Boolean) {
     COHERE_TRANSCRIBE(true),
     WHISPER(true),
     MOONSHINE(true),
+    /** 비자기회귀(한 번에 문장 전체). Whisper보다 훨씬 빠르고 작아 저사양 기기에 맞다. */
+    SENSE_VOICE(true),
     SILERO_VAD(false),
     SPEAKER_EMBEDDING(false),
 }
@@ -139,6 +141,26 @@ object SpeechModels {
         languages = setOf("ko"),
     )
 
+    /**
+     * SenseVoice Small (int8, 2024-07-17판). 중국어·영어·일본어·한국어·광둥어.
+     * 실측(맥, 한국어 회의 22분): CER 25.7%(Whisper turbo 21.9%), 처리 속도 약 15배, 모델 239MB.
+     * SM-A426N(4GB): 22분 회의 받아쓰기 172초, 최대 PSS 1.28GB(Whisper turbo는 불러오다 메모리 부족으로 종료).
+     * 같은 저장소의 int8-2025-09-09판은 한국어가 깨져 나와(CER 72~97%) 쓰지 않는다.
+     */
+    val SENSE_VOICE_SMALL = SpeechModel(
+        id = "sense-voice-small-int8",
+        displayName = "SenseVoice Small (int8)",
+        kind = SpeechModelKind.SENSE_VOICE,
+        repo = "csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17",
+        commitHash = "2365baeacb507f821a0c8120fcee3d484dba7a07",
+        files = listOf(
+            SpeechModelFile(FileRole.MODEL, "model.int8.onnx", 239233841, "c71f0ce00bec95b07744e116345e33d8cbbe08cef896382cf907bf4b51a2cd51"),
+            SpeechModelFile(FileRole.TOKENS, "tokens.txt", 315894),
+        ),
+        languages = setOf("zh", "en", "ja", "ko", "yue"),
+        license = "FunASR Model License", // https://github.com/modelscope/FunASR/blob/main/MODEL_LICENSE
+    )
+
     val SILERO_VAD = SpeechModel(
         id = "silero-vad",
         displayName = "Silero VAD",
@@ -162,7 +184,7 @@ object SpeechModels {
         license = "Apache-2.0",
     )
 
-    val RECOGNIZERS = listOf(QWEN3_ASR_0_6B, COHERE_TRANSCRIBE, WHISPER_TURBO, MOONSHINE_TINY_KO)
+    val RECOGNIZERS = listOf(QWEN3_ASR_0_6B, COHERE_TRANSCRIBE, WHISPER_TURBO, SENSE_VOICE_SMALL, MOONSHINE_TINY_KO)
     val ALL = RECOGNIZERS + listOf(SILERO_VAD, CAMPPLUS_ZH_EN)
 
     fun byId(id: String): SpeechModel? = ALL.firstOrNull { it.id == id }
